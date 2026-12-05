@@ -1,0 +1,6 @@
+{
+  "name": "ShambaTwin 3D",
+  "description": "Interactive 3D precision farm and drip-irrigation digital twin with multimodal photo-to-3D reconstruction, AI agronomist copilot, ESP32 hardware bridge, and satellite plot locator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

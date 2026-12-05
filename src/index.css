@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #0b110e;
+    color: #eef2ef;
+  }
+}
+
+/* Custom sleek dark scrollbar for drawers */
+.shamba-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.shamba-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.shamba-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 155, 0.25);
+  border-radius: 9999px;
+}
+
+.shamba-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 155, 0.45);
+}
