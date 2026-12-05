@@ -1,13 +1,16 @@
 import 'dotenv/config';
 import express from 'express';
+import { createServer as createHttpServer } from 'node:http';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { WebSocket, WebSocketServer } from 'ws';
 import { GoogleGenAI, Type, type FunctionDeclaration } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
+const ESP32_WS_PORT = Number(process.env.ESP32_WS_PORT) || 8080;
 const MODEL_NAME = 'gemini-4-hydrogen';
 
 function extractErrorMessage(err: unknown, fallback: string): string {
@@ -128,6 +131,35 @@ const copilotTools: FunctionDeclaration[] = [
 
 async function createServer() {
   const app = express();
+  const bridgeHttpServer = createHttpServer();
+  const bridgeWss = new WebSocketServer({ server: bridgeHttpServer, maxPayload: 16 * 1024 });
+
+  // Local LAN relay: forward validated JSON frames between browser clients and ESP32.
+  bridgeWss.on('connection', (socket, request) => {
+    console.log(`[esp32-bridge] client connected (${request.socket.remoteAddress ?? 'unknown'})`);
+    socket.on('message', (data, isBinary) => {
+      if (isBinary) return;
+      const frame = data.toString();
+      try {
+        const parsed = JSON.parse(frame);
+        if (!parsed || typeof parsed !== 'object' || typeof parsed.type !== 'string') return;
+      } catch {
+        console.warn('[esp32-bridge] ignored invalid JSON frame');
+        return;
+      }
+
+      for (const peer of bridgeWss.clients) {
+        if (peer !== socket && peer.readyState === WebSocket.OPEN) peer.send(frame);
+      }
+    });
+    socket.on('close', () => console.log('[esp32-bridge] client disconnected'));
+    socket.on('error', (err) => console.warn('[esp32-bridge] socket error:', err.message));
+  });
+
+  bridgeHttpServer.listen(ESP32_WS_PORT, '0.0.0.0', () => {
+    console.log(`[esp32-bridge] WebSocket relay listening on ws://0.0.0.0:${ESP32_WS_PORT}`);
+  });
+
   app.use(express.json({ limit: '16mb' }));
 
   app.get('/api/health', (_req, res) => {

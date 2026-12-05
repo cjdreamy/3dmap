@@ -262,7 +262,8 @@ export default function App() {
   const handleTouchRef = useRef(handleIncomingTouch);
   handleTouchRef.current = handleIncomingTouch;
 
-  // Manage live WebSocket connection when Simulated Mode is OFF
+  // Manage live WebSocket connection when Simulated Mode is OFF. URL edits are
+  // applied only on Connect (wsConnectNonce), not on every keystroke.
   useEffect(() => {
     if (simulatedMode) {
       if (wsRef.current) {
@@ -327,7 +328,7 @@ export default function App() {
         wsRef.current = null;
       }
     };
-  }, [simulatedMode, wsUrl, wsConnectNonce, appendEspLog, showToast]);
+  }, [simulatedMode, wsConnectNonce, appendEspLog, showToast]);
 
   // Continuous physics simulation loop (moisture recharge, evaporation, auto-shutoff, water savings)
   useEffect(() => {
