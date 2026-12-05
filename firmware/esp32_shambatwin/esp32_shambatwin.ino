@@ -2,8 +2,8 @@
 #include <WiFi.h>
 
 // Fill these in for the Wi-Fi hotspot shared with the development laptop.
-const char *WIFI_SSID = "SHAMBA";
-const char *WIFI_PASSWORD = "SHAMBA";
+const char *WIFI_SSID = "Cj";
+const char *WIFI_PASSWORD = "Password@1";
 
 // Use the laptop's private/LAN IPv4 address, not localhost or 0.0.0.0.
 const char *BRIDGE_HOST = "192.168.1.10";

@@ -1,14 +1,18 @@
 # ShambaTwin 3D 
 —Precision Irrigation & Crop Planning Digital Twin
 
+
+
 # Problem Solved:
 -  Smallholder farmers waste water and lose yields to unpredictable dry spells because multi-zone soil sensors cost $15–$50 per node, while traditional timer irrigation ignores terrain slope and upcoming weather.
 
 # How It Solves It:
 -  Replaces expensive physical soil sensors with a 3D physics-based terrain & crop simulator driven by real local weather forecasts and Gemini AI, connected to our ESP32 acting as the physical irrigation valve controller.
 
-Key Pitch Metric: Cuts water usage and pumping costs without requiring farmers to buy sensor hardware.
+so inshort :
+ Cuts water usage and pumping costs without requiring farmers to buy sensor hardware.
 
+live link :   https://shambatwin3d.onrender.com/
 
 
 
