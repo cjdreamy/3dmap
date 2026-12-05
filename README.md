@@ -19,6 +19,8 @@ View your app in AI Studio: https://ai.studio/apps/e604d25c-d635-41d2-bc3b-e5b40
 3. Run the app:
    `npm run dev`
 
+Only one dev-server instance should run at a time. If you run `npm run dev` again while ShambaTwin is already running, it will report the active instance instead of trying to bind its ports a second time. Stop the active instance with Ctrl+C in its original terminal before restarting.
+
 ## ESP32 Edge Node Setup
 
 `npm run dev` starts both the ShambaTwin web app/API on port `3000` and a JSON WebSocket relay on port `8080`. The relay forwards frames between connected browser and ESP32 clients. The browser defaults to `ws://localhost:8080`; leave **Simulated Hardware Mode** on to demo without a board, or open the ESP32 drawer and choose **Live WebSocket** to connect.

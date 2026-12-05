@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import { createServer as createHttpServer } from 'node:http';
+import { closeSync, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { WebSocket, WebSocketServer } from 'ws';
@@ -11,7 +12,54 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const ESP32_WS_PORT = Number(process.env.ESP32_WS_PORT) || 8080;
+const SERVER_LOCK_FILE = path.join(__dirname, '.shambatwin-server.lock');
 const MODEL_NAME = 'gemini-4-hydrogen';
+
+function acquireServerLock(): boolean {
+  try {
+    const fd = openSync(SERVER_LOCK_FILE, 'wx', 0o600);
+    try {
+      writeFileSync(fd, String(process.pid));
+    } finally {
+      closeSync(fd);
+    }
+    process.once('exit', () => {
+      try {
+        if (readFileSync(SERVER_LOCK_FILE, 'utf8').trim() === String(process.pid)) {
+          unlinkSync(SERVER_LOCK_FILE);
+        }
+      } catch {
+        // The lock may already have been removed during shutdown.
+      }
+    });
+    return true;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+
+    let existingPid = 0;
+    try {
+      existingPid = Number(readFileSync(SERVER_LOCK_FILE, 'utf8').trim());
+      if (existingPid > 0) {
+        process.kill(existingPid, 0);
+        console.log(
+          `ShambaTwin is already running (PID ${existingPid}) on http://localhost:${PORT} with the ESP32 relay on port ${ESP32_WS_PORT}. Stop that instance with Ctrl+C before starting another.`
+        );
+        return false;
+      }
+    } catch (checkErr) {
+      if ((checkErr as NodeJS.ErrnoException).code !== 'ESRCH' && existingPid > 0) throw checkErr;
+    }
+
+    // Recover a stale lock left behind by a crashed process, then retry once.
+    try {
+      unlinkSync(SERVER_LOCK_FILE);
+      return acquireServerLock();
+    } catch (unlinkErr) {
+      if ((unlinkErr as NodeJS.ErrnoException).code === 'ENOENT') return acquireServerLock();
+      throw unlinkErr;
+    }
+  }
+}
 
 function extractErrorMessage(err: unknown, fallback: string): string {
   if (!(err instanceof Error)) return fallback;
@@ -130,6 +178,8 @@ const copilotTools: FunctionDeclaration[] = [
 ];
 
 async function createServer() {
+  if (!acquireServerLock()) return;
+
   const app = express();
   const bridgeHttpServer = createHttpServer();
   const bridgeWss = new WebSocketServer({ server: bridgeHttpServer, maxPayload: 16 * 1024 });
