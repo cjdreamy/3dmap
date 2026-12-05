@@ -1,3 +1,44 @@
+# ShambaTwin 3D 
+—Precision Irrigation & Crop Planning Digital Twin
+
+# Problem Solved:
+-  Smallholder farmers waste water and lose yields to unpredictable dry spells because multi-zone soil sensors cost $15–$50 per node, while traditional timer irrigation ignores terrain slope and upcoming weather.
+
+# How It Solves It:
+-  Replaces expensive physical soil sensors with a 3D physics-based terrain & crop simulator driven by real local weather forecasts and Gemini AI, connected to our ESP32 acting as the physical irrigation valve controller.
+
+Key Pitch Metric: Cuts water usage and pumping costs without requiring farmers to buy sensor hardware.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <div align="center">
 <img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
 </div>
@@ -13,8 +54,8 @@ View your app in AI Studio: https://ai.studio/apps/e604d25c-d635-41d2-bc3b-e5b40
 **Prerequisites:**  Node.js
 
 
-1. Install dependencies:
-   `npm install`
+1. Install dependencies with npm (the committed package-lock.json is the source of truth):
+   `npm ci`
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
