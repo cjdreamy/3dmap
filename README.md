@@ -60,6 +60,10 @@ View your app in AI Studio: https://ai.studio/apps/e604d25c-d635-41d2-bc3b-e5b40
 3. Run the app:
    `npm run dev`
 
+## Deploy on a Node.js host
+
+Use the Node.js runtime, install dependencies from `package-lock.json`, run `npm run build` as the build command, and set the container/start command to `npm start`. Do not set the start command to `bun` or `node bun`. The app's production start script uses `tsx` (included in production dependencies) to run the TypeScript server on the host-provided `PORT`.
+
 Only one dev-server instance should run at a time. If you run `npm run dev` again while ShambaTwin is already running, it will report the active instance instead of trying to bind its ports a second time. Stop the active instance with Ctrl+C in its original terminal before restarting.
 
 ## ESP32 Edge Node Setup
